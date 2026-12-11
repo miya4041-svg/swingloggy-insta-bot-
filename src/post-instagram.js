@@ -21,7 +21,7 @@ async function graphPost(endpoint, params) {
 async function waitForContainerReady(containerId, accessToken, maxWaitMs = 120000) {
   const start = Date.now();
   while (Date.now() - start < maxWaitMs) {
-    const url = `${GRAPH_API_BASE}/${containerId}?fields=status_code&access_token=${encodeURIComponent(accessToken)}`;
+    const url = `${GRAPH_API_BASE}/${containerId}?fields=status_code,status&access_token=${encodeURIComponent(accessToken)}`;
     const res = await fetch(url);
     const data = await res.json();
     if (data.status_code === 'FINISHED') return;
