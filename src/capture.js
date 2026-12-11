@@ -17,12 +17,12 @@ export async function captureToolVideo(tool) {
 
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({
-    viewport: { width: 390, height: 844 },
+    viewport: { width: 540, height: 960 },
     deviceScaleFactor: 2,
     locale: 'ja-JP',
     recordVideo: {
       dir: videoTmpDir,
-      size: { width: 780, height: 1688 },
+      size: { width: 1080, height: 1920 },
     },
   });
 

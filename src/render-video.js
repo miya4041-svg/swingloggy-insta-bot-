@@ -58,13 +58,7 @@ export async function renderReelAndCaption(tool, rawWebmPath) {
 
   console.log(`[Render] FFmpeg (${ffmpeg}) でリール用MP4に変換中...`);
 
-  // 1080x1920 の濃いグリーン背景を作成し、録画したスマホ画面を高さ1800pxで中央にピッタリ配置
-  const filterComplex = [
-    'color=c=#0b3d2e:s=1080x1920[bg]',
-    '[0:v]scale=-2:1800:flags=lanczos[fg]',
-    '[bg][fg]overlay=(W-w)/2:(H-h)/2:shortest=1[out]',
-  ].join(';');
-
+  // 1080x1920 フルスクリーンでそのまま MP4 化
   await execFileAsync(ffmpeg, [
     '-y',
     '-i',
@@ -73,10 +67,10 @@ export async function renderReelAndCaption(tool, rawWebmPath) {
     'lavfi',
     '-i',
     'anullsrc=channel_layout=stereo:sample_rate=44100',
-    '-filter_complex',
-    filterComplex,
+    '-vf',
+    'scale=1080:1920:flags=lanczos',
     '-map',
-    '[out]',
+    '0:v',
     '-map',
     '1:a',
     '-c:v',
