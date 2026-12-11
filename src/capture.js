@@ -29,26 +29,29 @@ export async function captureToolVideo(tool) {
   const page = await context.newPage();
 
   try {
-    console.log(`[Capture] ${tool.name} (${BASE_URL}) にアクセス中...`);
-    await page.goto(BASE_URL, { waitUntil: 'networkidle', timeout: 30000 });
-    await page.waitForTimeout(1200);
+    const targetUrl = tool.url || BASE_URL;
+    console.log(`[Capture] ${tool.name} (${targetUrl}) にアクセス中...`);
+    await page.goto(targetUrl, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForTimeout(1500);
 
-    // 該当ツールへのリンクを探してクリック（表示されている要素のみ対象）
-    let navigated = false;
-    for (const candidate of tool.linkTextCandidates) {
-      const locator = page.locator(`a:visible, button:visible`, { hasText: candidate }).first();
-      if ((await locator.count()) > 0) {
-        console.log(`[Capture] "${candidate}" をクリックして遷移します`);
-        await locator.click();
-        await page.waitForLoadState('networkidle').catch(() => {});
-        await page.waitForTimeout(1500);
-        navigated = true;
-        break;
+    // 直接URLが指定されていない場合のみトップページからリンクを探してクリック
+    if (!tool.url) {
+      let navigated = false;
+      for (const candidate of tool.linkTextCandidates) {
+        const locator = page.locator(`a:visible, button:visible`, { hasText: candidate }).first();
+        if ((await locator.count()) > 0) {
+          console.log(`[Capture] "${candidate}" をクリックして遷移します`);
+          await locator.click();
+          await page.waitForLoadState('networkidle').catch(() => {});
+          await page.waitForTimeout(1500);
+          navigated = true;
+          break;
+        }
       }
-    }
 
-    if (!navigated) {
-      console.warn(`[Capture] ツールリンクが見つかりませんでした。トップページを録画します。`);
+      if (!navigated) {
+        console.warn(`[Capture] ツールリンクが見つかりませんでした。トップページを録画します。`);
+      }
     }
 
     // 各ステップの操作を実行しつつ少しスクロールして動きを見せる
