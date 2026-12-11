@@ -11,7 +11,15 @@ const OUTPUT_DIR = path.resolve('output');
  * システムの ffmpeg または Playwright 同梱の ffmpeg 実行パスを解決する
  */
 async function resolveFfmpegPath() {
-  // 1. Playwright 同梱の ffmpeg を探す（Windows / Linux / macOS）
+  // 1. まず PATH 上の標準 ffmpeg を優先して確認
+  try {
+    await execFileAsync('ffmpeg', ['-version']);
+    return 'ffmpeg';
+  } catch {
+    // ignore
+  }
+
+  // 2. フォールバックとして Playwright 同梱の ffmpeg を探す
   const localAppData = process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
   const cacheDirs = [
     path.join(localAppData, 'ms-playwright'),
