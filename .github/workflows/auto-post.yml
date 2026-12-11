@@ -51,7 +51,9 @@ jobs:
 
       - name: Wait for GitHub Pages propagation
         if: ${{ github.event.inputs.dry_run != true }}
-        run: sleep 20
+        run: |
+          echo "Waiting for GitHub Pages to deploy..."
+          sleep 45
 
       - name: Post to Instagram
         if: ${{ github.event.inputs.dry_run != true }}
