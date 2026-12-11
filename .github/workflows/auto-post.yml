@@ -29,7 +29,7 @@ jobs:
 
       - name: Install dependencies & Playwright
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg
+          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-cjk
           npm ci
           npx playwright install chromium
 
