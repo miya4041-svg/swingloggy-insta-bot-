@@ -1,0 +1,66 @@
+name: SwingLoggy Instagram Auto Post
+
+on:
+  schedule:
+    # 毎週火曜・金曜の 19:00 JST (10:00 UTC) に自動実行
+    - cron: '0 10 * * 2,5'
+  workflow_dispatch:
+    inputs:
+      tool_id:
+        description: '投稿するツールID（空欄なら自動ローテーション）'
+        required: false
+        default: ''
+      dry_run:
+        description: 'true の場合は画像生成のみ行い投稿しない'
+        type: boolean
+        default: false
+
+jobs:
+  capture-and-post:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies & Playwright
+        run: |
+          npm ci
+          npx playwright install chromium
+
+      - name: Capture SwingLoggy & Render Carousel
+        run: |
+          if [ -n "${{ github.event.inputs.tool_id }}" ]; then
+            node src/index.js --tool=${{ github.event.inputs.tool_id }}
+          else
+            node src/index.js
+          fi
+
+      - name: Publish images to gh-pages for Instagram Graph API
+        if: ${{ github.event.inputs.dry_run != true }}
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./output
+          destination_dir: output
+
+      - name: Wait for GitHub Pages propagation
+        if: ${{ github.event.inputs.dry_run != true }}
+        run: sleep 20
+
+      - name: Post to Instagram
+        if: ${{ github.event.inputs.dry_run != true }}
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IMAGE_BASE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/output
+        run: |
+          if [ -n "${{ github.event.inputs.tool_id }}" ]; then
+            node src/index.js --tool=${{ github.event.inputs.tool_id }} --post
+          else
+            node src/index.js --post
+          fi
