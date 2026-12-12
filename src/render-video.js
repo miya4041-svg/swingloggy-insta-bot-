@@ -58,9 +58,11 @@ export async function renderReelAndCaption(tool, rawWebmPath) {
 
   console.log(`[Render] FFmpeg (${ffmpeg}) でリール用MP4に変換中...`);
 
-  // 1080x1920 フルスクリーンでそのまま MP4 化
+  // 1080x1920 フルスクリーンでそのまま MP4 化（冒頭1.5秒の白い読み込み画面をカット）
   await execFileAsync(ffmpeg, [
     '-y',
+    '-ss',
+    '1.5',
     '-i',
     rawWebmPath,
     '-f',
