@@ -27,20 +27,20 @@ export const TOOLS = [
         caption: '「傾きセンサーを開始する」をタップして計測スタート',
         action: async (page) => {
           const startBtn = page.locator('button, a', { hasText: '傾きセンサーを開始する' }).first();
-          if ((await startBtn.count()) > 0) {
-            await startBtn.click();
-          }
+          await startBtn.scrollIntoViewIfNeeded();
+          await startBtn.click();
+          console.log('[Action] 傾きセンサーを開始する をクリックしました');
           await page.waitForTimeout(3000);
         },
       },
       {
-        title: '2. 今の値を固定',
-        caption: '3秒後に「今の値を固定」をタップして傾斜を確定',
+        title: '2. いまの値を固定',
+        caption: '3秒後に「いまの値を固定」をタップして傾斜を確定',
         action: async (page) => {
-          const lockBtn = page.locator('button, a', { hasText: '今の値を固定' }).first();
-          if ((await lockBtn.count()) > 0) {
-            await lockBtn.click();
-          }
+          const lockBtn = page.locator('button, a', { hasText: 'いまの値を固定' }).first();
+          await lockBtn.scrollIntoViewIfNeeded();
+          await lockBtn.click();
+          console.log('[Action] いまの値を固定 をクリックしました');
           await page.waitForTimeout(2000);
         },
       },
