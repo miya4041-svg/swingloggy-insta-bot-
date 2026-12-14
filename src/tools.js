@@ -23,13 +23,13 @@ export const TOOLS = [
     linkTextCandidates: ['グリーン傾斜', '傾斜メーター'],
     steps: [
       {
-        title: '1. 傾きセンサーを開始',
-        caption: '「傾きセンサーを開始する」をタップして計測スタート',
+        title: '1. デモ操作で計測スタート',
+        caption: '「デモ操作」をタップして傾斜計測をシミュレーション',
         action: async (page) => {
-          const startBtn = page.locator('button, a', { hasText: '傾きセンサーを開始する' }).first();
-          await startBtn.scrollIntoViewIfNeeded();
-          await startBtn.click();
-          console.log('[Action] 傾きセンサーを開始する をクリックしました');
+          const demoBtn = page.locator('button, a', { hasText: 'デモ操作' }).first();
+          await demoBtn.scrollIntoViewIfNeeded();
+          await demoBtn.click();
+          console.log('[Action] デモ操作 をクリックしました');
           await page.waitForTimeout(3000);
         },
       },
