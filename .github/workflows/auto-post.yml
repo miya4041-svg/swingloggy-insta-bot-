@@ -38,8 +38,12 @@ jobs:
 
       - name: Capture SwingLoggy & Render Carousel
         run: |
-          if [ -n "${{ github.event.inputs.tool_id }}" ]; then
-            node src/index.js --tool=${{ github.event.inputs.tool_id }}
+          TOOL_ID="${{ github.event.inputs.tool_id }}"
+          if [ -z "$TOOL_ID" ] && [ -f target-tool.txt ]; then
+            TOOL_ID=$(tr -d '[:space:]' < target-tool.txt)
+          fi
+          if [ -n "$TOOL_ID" ]; then
+            node src/index.js --tool=$TOOL_ID
           else
             node src/index.js
           fi
@@ -65,8 +69,12 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IMAGE_BASE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/output
         run: |
-          if [ -n "${{ github.event.inputs.tool_id }}" ]; then
-            node src/index.js --tool=${{ github.event.inputs.tool_id }} --post
+          TOOL_ID="${{ github.event.inputs.tool_id }}"
+          if [ -z "$TOOL_ID" ] && [ -f target-tool.txt ]; then
+            TOOL_ID=$(tr -d '[:space:]' < target-tool.txt)
+          fi
+          if [ -n "$TOOL_ID" ]; then
+            node src/index.js --tool=$TOOL_ID --post
           else
             node src/index.js --post
           fi
