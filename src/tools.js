@@ -23,15 +23,25 @@ export const TOOLS = [
     linkTextCandidates: ['グリーン傾斜', '傾斜メーター'],
     steps: [
       {
-        title: '1. 登録不要で即スタート',
-        caption: 'ブラウザでSwingLoggyを開いて「グリーン傾斜メーター」をタップ',
-        action: null,
+        title: '1. 傾きセンサーを開始',
+        caption: '「傾きセンサーを開始する」をタップして計測スタート',
+        action: async (page) => {
+          const startBtn = page.locator('button, a', { hasText: '傾きセンサーを開始する' }).first();
+          if ((await startBtn.count()) > 0) {
+            await startBtn.click();
+          }
+          await page.waitForTimeout(3000);
+        },
       },
       {
-        title: '2. 傾斜をリアルタイム計測',
-        caption: 'スマホを地面に置くだけで角度（°）と勾配（%）を表示',
+        title: '2. 今の値を固定',
+        caption: '3秒後に「今の値を固定」をタップして傾斜を確定',
         action: async (page) => {
-          await page.waitForTimeout(1500);
+          const lockBtn = page.locator('button, a', { hasText: '今の値を固定' }).first();
+          if ((await lockBtn.count()) > 0) {
+            await lockBtn.click();
+          }
+          await page.waitForTimeout(2000);
         },
       },
     ],
