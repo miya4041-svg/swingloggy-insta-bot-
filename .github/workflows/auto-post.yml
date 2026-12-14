@@ -1,6 +1,9 @@
 name: SwingLoggy Instagram Auto Post
 
 on:
+  push:
+    branches:
+      - trigger-post
   schedule:
     # 毎週火曜・金曜の 19:00 JST (10:00 UTC) に自動実行
     - cron: '0 10 * * 2,5'
